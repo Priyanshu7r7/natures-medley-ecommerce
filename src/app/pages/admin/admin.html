@@ -1,0 +1,875 @@
+<div class="admin-page">
+  
+  
+  <aside class="admin-sidebar glass-panel">
+    <div class="brand">
+      <h2>DIY Admin</h2>
+    </div>
+    <nav class="admin-nav">
+      <button type="button" [class.active]="activeTab() === 'products'" (click)="setActiveTab('products')">Products</button>
+      <button type="button" [class.active]="activeTab() === 'orders'" (click)="setActiveTab('orders')">Orders</button>
+      <button type="button" [class.active]="activeTab() === 'categories'" (click)="setActiveTab('categories')">Categories</button>
+      <button type="button" [class.active]="activeTab() === 'offers'" (click)="setActiveTab('offers')">Offers</button>
+      <button type="button" [class.active]="activeTab() === 'coupons'" (click)="setActiveTab('coupons')">Coupons</button>
+      <button type="button" [class.active]="activeTab() === 'contact'" (click)="setActiveTab('contact')">Messages</button>
+      <button type="button" [class.active]="activeTab() === 'customers'" (click)="setActiveTab('customers')">Customers</button>
+      <button type="button" [class.active]="activeTab() === 'analytics'" (click)="setActiveTab('analytics')">Analytics</button>
+      <button type="button" [class.active]="activeTab() === 'settings'" (click)="setActiveTab('settings')">Settings</button>
+    </nav>
+    <div class="sidebar-footer" style="padding: 20px; border-top: 1px solid var(--color-border); margin-top: auto;">
+      <button class="btn btn-secondary" style="width: 100%; color: #ef4444; border-color: rgba(239, 68, 68, 0.3);" (click)="logout()">Log Out</button>
+    </div>
+  </aside>
+
+  
+  <main class="admin-main">
+    
+    
+    <ng-container *ngIf="activeTab() === 'products'">
+      <header class="admin-header">
+      <div class="header-left">
+        <h1>Product Management</h1>
+        <div class="backend-status" [class.connected]="adminService.isBackendConnected()">
+          <span class="indicator"></span>
+          {{ adminService.isBackendConnected() ? 'Go Backend Connected' : 'Local Mock Mode' }}
+        </div>
+      </div>
+      <button class="btn btn-primary" (click)="openAddModal()">+ Add Product</button>
+      <button class="btn btn-secondary" (click)="adminService.productService.fetchProducts()" style="margin-left: 8px;">↻ Refresh Stock</button>
+    </header>
+
+    <div class="content-panel glass-panel">
+      
+      <div class="table-loading" *ngIf="adminService.isLoading()">
+        <div class="spinner"></div>
+        <p>Loading products from server...</p>
+      </div>
+
+      <ng-container *ngIf="!adminService.isLoading()">
+        <div class="filter-bar-modern">
+          <div class="custom-select-container">
+            <span class="filter-label">Filter by:</span>
+            <div class="custom-select-trigger" (click)="toggleCategoryDropdown()">
+              <span class="selected-text">{{ selectedCategory() === 'All' ? 'All Products' : (selectedCategory() === 'Hero' ? '⭐ Hero Products Only' : selectedCategory()) }}</span>
+              <span class="arrow" [class.open]="isCategoryDropdownOpen()">▼</span>
+            </div>
+            
+            <div class="custom-select-menu" *ngIf="isCategoryDropdownOpen()">
+              <div class="custom-option" [class.active]="selectedCategory() === 'All'" (click)="selectCategory('All')">
+                All Products
+              </div>
+              <div class="custom-option" [class.active]="selectedCategory() === 'Hero'" (click)="selectCategory('Hero')" style="color: var(--color-primary); font-weight: bold;">
+                ⭐ Hero Products Only
+              </div>
+
+              <div class="custom-option" *ngFor="let cat of adminService.productService.categories()" 
+                   [class.active]="selectedCategory() === cat.name" 
+                   (click)="selectCategory(cat.name)">
+                {{ cat.name }}
+              </div>
+            </div>
+          </div>
+          
+          <div class="filter-stats">
+            Showing {{ filteredProducts().length }} {{ filteredProducts().length === 1 ? 'product' : 'products' }}
+          </div>
+        </div>
+
+        <table class="admin-table" *ngIf="filteredProducts().length > 0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let product of filteredProducts()">
+            <td class="font-bold" style="color: var(--color-text-muted);">#{{ product.id }}</td>
+            <td>
+              <img [src]="product.imageUrl" [alt]="product.title" class="table-img">
+            </td>
+            <td class="font-bold">
+              {{ product.title }}
+              <span *ngIf="product.isBestSeller" style="display: inline-flex; align-items: center; background: rgba(239, 68, 68, 0.1); color: #ef4444; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; margin-left: 8px; vertical-align: middle;">🔥 Bestseller</span>
+              <span *ngIf="product.isHero" style="display: inline-flex; align-items: center; background: rgba(234, 179, 8, 0.1); color: #ca8a04; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; margin-left: 8px; vertical-align: middle;">⭐ Hero</span>
+
+              <span *ngIf="product.isNewArrival" style="display: inline-flex; align-items: center; background: rgba(139, 92, 246, 0.1); color: #8b5cf6; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; margin-left: 8px; vertical-align: middle;">✨ New Arrival</span>
+            </td>
+            <td>
+              <span class="cat-pill">{{ product.category }}</span>
+
+            </td>
+            <td>₹{{ product.price | number:'1.2-2' }}</td>
+            <td>
+              <span class="stock-badge" [class.low]="product.pieces && product.pieces < 10">{{ product.pieces || 'N/A' }}</span>
+            </td>
+            <td class="actions">
+              <button class="action-btn edit" (click)="editProduct(product)">Edit</button>
+              <button class="action-btn delete" (click)="deleteProduct(product.id)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+        </table>
+        
+        <div class="empty-state" *ngIf="filteredProducts().length === 0">
+          <div class="empty-icon">📦</div>
+          <h3>No products found</h3>
+          <p>There are currently no products in the "{{ selectedCategory() }}" category.</p>
+        </div>
+      </ng-container>
+    </div>
+    </ng-container>
+
+    
+    <ng-container *ngIf="activeTab() === 'offers'">
+      <header class="admin-header">
+        <div class="header-left">
+          <h1>Offer Management</h1>
+        </div>
+        <button class="btn btn-primary" (click)="openOfferModal()">+ Add Offer</button>
+      </header>
+      <div class="content-panel">
+        <div class="table-loading" *ngIf="adminService.isLoading()">
+          <div class="spinner"></div>
+          <p>Loading offers...</p>
+        </div>
+
+        <table class="admin-table" *ngIf="!adminService.isLoading()">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Discount</th>
+              <th>Duration</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let offer of adminService.offers()">
+              <td class="font-bold">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <img *ngIf="offer.product?.imageUrl" [src]="offer.product?.imageUrl" class="table-img" style="width: 40px; height: 40px;">
+                  <span>{{ offer.product?.title || 'Unknown Product' }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="stock-badge">{{ offer.discountPercentage }}% OFF</span>
+              </td>
+              <td>
+                <span style="font-size: 0.85rem; color: var(--color-text-muted);">
+                  {{ offer.startDate | date:'mediumDate' }} - {{ offer.endDate | date:'mediumDate' }}
+                </span>
+              </td>
+              <td class="actions">
+                <button class="action-btn delete" (click)="deleteOffer(offer.id)">Delete</button>
+              </td>
+            </tr>
+            <tr *ngIf="adminService.offers().length === 0">
+              <td colspan="4" style="text-align: center; padding: 40px; color: var(--color-text-muted);">No active offers found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+
+    
+    <ng-container *ngIf="activeTab() === 'coupons'">
+      <header class="admin-header">
+        <div class="header-left">
+          <h1>Coupon Management</h1>
+        </div>
+        <button class="btn btn-primary" (click)="openCouponModal()">+ Add Coupon</button>
+      </header>
+      <div class="content-panel glass-panel">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Discount</th>
+              <th>Uses</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let coupon of adminService.coupons()">
+              <td class="font-bold">{{ coupon.code }}</td>
+              <td><span class="stock-badge">{{ coupon.discountPercentage }}% OFF</span></td>
+              <td><span class="stock-badge" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">{{ coupon.usageCount || 0 }}</span></td>
+              <td>
+                <label class="toggle-switch">
+                  <input type="checkbox" [checked]="coupon.isActive" (change)="toggleCoupon(coupon.id)">
+                  <span class="slider round"></span>
+                </label>
+                <span class="stock-badge" style="margin-left: 10px;" [style.background]="coupon.isActive ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)'" [style.color]="coupon.isActive ? '#10B981' : '#ef4444'">{{ coupon.isActive ? 'Active' : 'Inactive' }}</span>
+              </td>
+              <td class="actions">
+                <button class="action-btn delete" (click)="deleteCoupon(coupon.id)">Delete</button>
+              </td>
+            </tr>
+            <tr *ngIf="adminService.coupons().length === 0">
+              <td colspan="5" style="text-align: center; padding: 40px; color: var(--color-text-muted);">No coupons found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+
+    
+    <ng-container *ngIf="activeTab() === 'orders'">
+      <header class="admin-header">
+        <div class="header-left">
+          <h1>Purchase Orders</h1>
+        </div>
+        <button class="btn btn-secondary" (click)="loadOrders()">↻ Refresh</button>
+      </header>
+
+      <div class="content-panel glass-panel">
+        <div class="table-loading" *ngIf="isOrdersLoading()">
+          <div class="spinner"></div>
+          <p>Loading orders from server...</p>
+        </div>
+
+        <table class="admin-table" *ngIf="!isOrdersLoading()">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of orders()">
+              <td class="font-bold">{{ order.orderNumber }}</td>
+              <td>{{ order.createdAt | date:'short' }}</td>
+              <td>
+                <div>{{ order.customerName }}</div>
+                <div style="font-size: 0.8em; color: var(--color-text-muted);">{{ order.customerEmail }}</div>
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="{
+                  'status-pending': order.status === 'Pending' || order.status === 'Pending Payment',
+                  'status-verified': order.status === 'Verified' || order.status === 'Paid',
+                  'status-shipped': order.status === 'Shipped',
+                  'status-delivered': order.status === 'Delivered',
+                  'status-cancelled': order.status === 'Cancelled'
+                }">{{ order.status }}</span>
+              </td>
+              <td>₹{{ order.totalAmount | number:'1.2-2' }}</td>
+              <td class="actions" style="display: flex; gap: 8px;">
+                <button class="action-btn view" (click)="openOrderDetails(order)">View</button>
+                <button class="action-btn edit" *ngIf="order.status === 'Pending' || order.status === 'Paid'" (click)="updateOrderStatus(order, 'Verified')">Verify</button>
+                <button class="action-btn edit" *ngIf="order.status === 'Verified'" (click)="updateOrderStatus(order, 'Shipped')">Ship</button>
+                <button class="action-btn edit" *ngIf="order.status === 'Shipped'" (click)="updateOrderStatus(order, 'Delivered')">Deliver</button>
+              </td>
+            </tr>
+            <tr *ngIf="orders().length === 0">
+              <td colspan="6" style="text-align: center; padding: 40px; color: var(--color-text-muted);">No purchase orders found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+
+    
+    <ng-container *ngIf="activeTab() === 'categories'">
+      <header class="admin-header">
+        <div class="header-left">
+          <h1>Category Management</h1>
+        </div>
+        <button class="btn btn-primary" (click)="openCategoryModal()">+ Add Category</button>
+      </header>
+
+      <div class="content-panel glass-panel">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Category Name</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let cat of adminService.productService.categories()">
+              <td class="font-bold">{{ cat.name }}</td>
+              <td>
+                <div class="actions">
+                  <button class="action-btn delete" (click)="deleteCategory(cat.id)">Delete Category</button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="adminService.productService.categories().length === 0">
+              <td colspan="2" style="text-align: center; padding: 40px; color: var(--color-text-muted);">No categories found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+
+    
+    <ng-container *ngIf="activeTab() === 'contact'">
+      <header class="admin-header">
+        <div class="header-left">
+          <h1>Customer Messages</h1>
+        </div>
+        <button class="btn btn-secondary" (click)="adminService.fetchContactMessages()">↻ Refresh</button>
+      </header>
+
+      <div class="content-panel glass-panel">
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let msg of adminService.contactMessages()" [class.unread]="!msg.isRead">
+                <td>{{ msg.createdAt | date:'short' }}</td>
+                <td><strong>{{ msg.name }}</strong></td>
+                <td><a [href]="'mailto:' + msg.email" style="color: var(--color-primary);">{{ msg.email }}</a></td>
+                <td>
+                  <div style="font-weight: 600;">{{ msg.subject }}</div>
+                  <div style="font-size: 0.85rem; color: #666; margin-top: 4px; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ msg.message }}</div>
+                </td>
+                <td>
+                  <span class="status-badge" [class.status-active]="!msg.isRead" [class.status-inactive]="msg.isRead">
+                    {{ msg.isRead ? 'Read' : 'New' }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-outline" *ngIf="!msg.isRead" (click)="adminService.markMessageAsRead(msg.id!)">Mark Read</button>
+                  <button class="btn btn-sm btn-outline" style="margin-left: 5px;" (click)="viewMessage = msg">View</button>
+                </td>
+              </tr>
+              <tr *ngIf="adminService.contactMessages().length === 0">
+                <td colspan="6" style="text-align: center; padding: 40px; color: #666;">
+                  No messages received yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ng-container>
+
+    
+    <ng-container *ngIf="activeTab() === 'analytics'">
+      <header class="admin-header">
+        <div class="header-left">
+          <h1>Analytics</h1>
+        </div>
+      </header>
+      <div class="content-panel">
+        <div class="table-loading">
+          <h2>Analytics Dashboard Coming Soon</h2>
+          <p style="margin-top: 10px">View sales metrics, user engagement, and revenue reports here.</p>
+        </div>
+      </div>
+    </ng-container>
+
+    
+    <ng-container *ngIf="activeTab() === 'settings'">
+      <header class="admin-header">
+        <div class="header-left">
+          <h1>Global Store Settings</h1>
+        </div>
+      </header>
+      <div class="content-panel" style="padding: 24px;">
+        <h3 style="margin-top: 0; margin-bottom: 16px; font-family: 'Playfair Display', serif; color: var(--primary-dark);">Top Announcement Bar</h3>
+        <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 16px;">
+          This text appears at the very top of the website. You can use basic HTML like <code>&lt;strong&gt;Text&lt;/strong&gt;</code> for bolding.
+        </p>
+        <div class="form-group" style="margin-bottom: 24px;">
+          <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-color);">Announcement Text</label>
+          <textarea 
+            [(ngModel)]="announcementEditText" 
+            style="width: 100%; min-height: 100px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; resize: vertical;"
+            placeholder="Enter announcement text here..."
+          ></textarea>
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+          <button class="btn btn-secondary" (click)="editSettings()">Reset</button>
+          <button class="btn btn-primary" (click)="saveSettings()" [disabled]="isSavingSettings()">
+            {{ isSavingSettings() ? 'Saving...' : 'Save Settings' }}
+          </button>
+        </div>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="activeTab() === 'customers'">
+      <header class="admin-header">
+        <div class="header-left">
+          <h1>Customer Accounts</h1>
+        </div>
+        <button class="btn btn-secondary" (click)="adminService.fetchCustomers()">↻ Refresh</button>
+      </header>
+
+      <div class="content-panel glass-panel">
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Joined Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of adminService.customers()">
+                <td>#{{ user.id }}</td>
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                  <span class="status-badge" [ngClass]="{
+                    'status-delivered': user.role === 'admin',
+                    'status-pending': user.role === 'user'
+                  }">
+                    {{ user.role | titlecase }}
+                  </span>
+                </td>
+                <td>{{ user.created_at | date:'mediumDate' }}</td>
+              </tr>
+              <tr *ngIf="adminService.customers().length === 0">
+                <td colspan="5" class="empty-state">No customers found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ng-container>
+
+  </main>
+
+  
+  <div class="modal-overlay" *ngIf="isAddModalOpen()" (click)="closeAddModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ newProduct.id ? 'Edit Product' : 'Add New Product' }}</h2>
+        <button class="close-btn" (click)="closeAddModal()">✕</button>
+      </div>
+      
+      <div class="modal-body">
+        <form (ngSubmit)="saveProduct()" #productForm="ngForm">
+          
+          <div class="form-row">
+            <div class="input-group">
+              <label>Product Name</label>
+              <input type="text" [(ngModel)]="newProduct.title" name="title" required placeholder="e.g. Roman Pillar Mold">
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="input-group">
+              <label>Description (Optional)</label>
+              <textarea [(ngModel)]="newProduct.description" name="description" rows="3" placeholder="Provide a detailed description of the product..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="input-group image-upload-group">
+              <label>Detailed Information Images (Up to 6 Optional Images)</label>
+              <div class="file-upload-wrapper">
+                
+                <div class="image-gallery-preview" *ngIf="newProduct.descriptionImages.length > 0 || descriptionImagePreviewUrls.length > 0">
+                  
+                  <div class="thumbnail" *ngFor="let url of newProduct.descriptionImages; let i = index">
+                    <img [src]="url" alt="Description Image">
+                    <button class="remove-btn" type="button" (click)="removeExistingDescriptionImage(i)">×</button>
+                  </div>
+                  
+                  <div class="thumbnail" *ngFor="let url of descriptionImagePreviewUrls; let i = index">
+                    <img [src]="url" alt="New Description Image">
+                    <button class="remove-btn" type="button" (click)="removeNewDescriptionImage(i)">×</button>
+                  </div>
+                </div>
+
+                <div class="file-upload-container" *ngIf="newProduct.descriptionImages.length + descriptionImagePreviewUrls.length < 6">
+                  <input type="file" id="descImageUpload" (change)="onDescriptionImageSelected($event)" accept="image/*" class="file-input" multiple>
+                  <label for="descImageUpload" class="file-label" style="min-height: 100px;">
+                    <div class="upload-content">
+                      <span class="upload-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                      </span>
+                      <span class="upload-text">Click to add up to {{ 6 - (newProduct.descriptionImages.length + descriptionImagePreviewUrls.length) }} more image(s)</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="input-group">
+              <label>Feature Tags (Comma separated)</label>
+              <input type="text" [(ngModel)]="featuresInput" name="featuresInput" placeholder="e.g. Ayurvedic, No Sugar, High Fibre">
+            </div>
+          </div>
+          
+          <div class="form-row split">
+            <div class="input-group">
+              <label>Price (₹)</label>
+              <input type="number" [(ngModel)]="newProduct.price" name="price" required placeholder="1499">
+            </div>
+            <div class="input-group">
+              <label>Stock (Pieces)</label>
+              <input type="number" [(ngModel)]="newProduct.pieces" name="pieces" placeholder="50">
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="input-group">
+              <label class="toggle-row">
+                <div class="toggle-switch">
+                  <input type="checkbox" [(ngModel)]="newProduct.isBestSeller" name="isBestSeller">
+                  <span class="toggle-slider"></span>
+                </div>
+                <div class="toggle-label-text">
+                  <strong>Mark as Best Seller</strong>
+                  <span>(Will appear in Bestseller section on Home page)</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="input-group">
+              <label class="toggle-row">
+                <div class="toggle-switch">
+                  <input type="checkbox" [(ngModel)]="newProduct.isHero" name="isHero">
+                  <span class="toggle-slider"></span>
+                </div>
+                <div class="toggle-label-text">
+                  <strong>Set as Hero Banner Product</strong>
+                  <span>(Will appear in the main hero slider on Home page)</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+
+
+          <div class="form-row">
+            <div class="input-group">
+              <label class="toggle-row">
+                <div class="toggle-switch">
+                  <input type="checkbox" [(ngModel)]="newProduct.isNewArrival" name="isNewArrival">
+                  <span class="toggle-slider"></span>
+                </div>
+                <div class="toggle-label-text">
+                  <strong>Mark as New Arrival</strong>
+                  <span>(Will highlight this product as a new arrival)</span>
+                </div>
+              </label>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="input-group">
+              <label>Category</label>
+              <select [(ngModel)]="newProduct.category" name="category" required>
+                <option *ngFor="let cat of adminService.productService.categories()" [value]="cat.name">{{ cat.name }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="input-group image-upload-group">
+              <label>Product Images (Max 12)</label>
+              <div class="file-upload-wrapper">
+                
+                
+                <div class="image-gallery-preview" *ngIf="newProduct.images && newProduct.images.length > 0">
+                  <div class="thumbnail" *ngFor="let img of newProduct.images; let i = index">
+                    <img [src]="img" alt="Existing Image">
+                    <button class="remove-btn" type="button" (click)="removeExistingImage(i)">×</button>
+                  </div>
+                </div>
+
+                
+                <div class="image-gallery-preview" *ngIf="imagePreviewUrls.length > 0">
+                  <div class="thumbnail new-upload" *ngFor="let preview of imagePreviewUrls; let i = index">
+                    <img [src]="preview" alt="Preview">
+                    <button class="remove-btn" type="button" (click)="removeNewImage(i)">×</button>
+                  </div>
+                </div>
+
+                <div class="file-upload-container">
+                  <input type="file" id="imageUpload" (change)="onFileSelected($event)" accept="image/*" multiple class="file-input">
+                  <label for="imageUpload" class="file-label">
+                    <div class="upload-content">
+                      <span class="upload-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                          <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                      </span>
+                      <span class="upload-text">Click to add images</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeAddModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="isSaving()">{{ isSaving() ? 'Saving...' : 'Save Product' }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" *ngIf="isOfferModalOpen()" (click)="closeOfferModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Create New Offer</h2>
+        <button class="close-btn" (click)="closeOfferModal()">✕</button>
+      </div>
+      
+      <div class="modal-body">
+        <form (ngSubmit)="saveOffer()" #offerForm="ngForm">
+          
+          <div class="form-row">
+            <div class="input-group">
+              <label>Filter by Category (Optional)</label>
+              <select [ngModel]="offerCategoryFilter()" (ngModelChange)="offerCategoryFilter.set($event)" name="filterCategory">
+                <option value="">-- All Categories --</option>
+                <option *ngFor="let cat of adminService.productService.categories()" [value]="cat.name">{{ cat.name }}</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="input-group">
+              <label>Target Product</label>
+              <select [(ngModel)]="newOffer.productId" name="productId" required>
+                <option value="0" disabled>Select a product...</option>
+                <option *ngFor="let product of filteredOfferProducts" [value]="product.id">{{ product.title }} (₹{{ product.price }})</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="input-group">
+              <label>Discount Percentage (%)</label>
+              <input type="number" [(ngModel)]="newOffer.discountPercentage" name="discountPercentage" required min="1" max="99" placeholder="e.g. 20">
+            </div>
+          </div>
+
+          <div class="form-row split">
+            <div class="input-group">
+              <label>Start Date</label>
+              <input type="datetime-local" [(ngModel)]="newOffer.startDate" name="startDate" required>
+            </div>
+            <div class="input-group">
+              <label>End Date</label>
+              <input type="datetime-local" [(ngModel)]="newOffer.endDate" name="endDate" required>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeOfferModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="!offerForm.valid || isSaving() || newOffer.productId === 0">{{ isSaving() ? 'Saving...' : 'Create Offer' }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" *ngIf="isCategoryModalOpen()">
+    <div class="modal-content glass-panel" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2>Add New Category</h2>
+        <button class="close-btn" (click)="closeCategoryModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveCategory()" #catForm="ngForm">
+          <div class="form-group">
+            <label>Category Name <span class="required">*</span></label>
+            <input type="text" [(ngModel)]="newCategoryName" name="catName" required class="form-control" placeholder="e.g. Superfood Mixes">
+          </div>
+          
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" (click)="closeCategoryModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="!catForm.form.valid || isSaving()">
+              {{ isSaving() ? 'Saving...' : 'Save Category' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" *ngIf="isCouponModalOpen()">
+    <div class="modal-content" style="max-width: 450px;" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Add Coupon Code</h2>
+        <button class="close-btn" (click)="closeCouponModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveCoupon()" #couponForm="ngForm">
+          <div class="form-row">
+            <div class="input-group">
+              <label>Coupon Code <span class="required">*</span></label>
+              <input type="text" [(ngModel)]="newCoupon.code" name="code" required placeholder="e.g. SAVE20" style="text-transform: uppercase;">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="input-group">
+              <label>Discount Percentage (%) <span class="required">*</span></label>
+              <input type="number" [(ngModel)]="newCoupon.discountPercentage" name="discount" required min="1" max="100">
+            </div>
+          </div>
+          
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeCouponModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="!couponForm.form.valid || isSaving()">
+              {{ isSaving() ? 'Saving...' : 'Save Coupon' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  
+  <div class="modal-overlay" *ngIf="selectedOrder()" (click)="closeOrderDetails()">
+    <div class="modal-content large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Order Details: {{ selectedOrder()?.orderNumber }}</h2>
+        <button class="close-btn" (click)="closeOrderDetails()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="order-grid">
+          <div class="order-section">
+            <h3>Customer Info</h3>
+            <p><strong>Name:</strong> {{ selectedOrder()?.customerName }}</p>
+            <p><strong>Email:</strong> {{ selectedOrder()?.customerEmail }}</p>
+            <p *ngIf="selectedOrder()?.customerPhone"><strong>Phone:</strong> {{ selectedOrder()?.customerPhone }}</p>
+            <p><strong>Date:</strong> {{ selectedOrder()?.createdAt | date:'medium' }}</p>
+            <p><strong>Status:</strong> 
+              <span class="status-badge" [ngClass]="{
+                  'status-pending': selectedOrder()?.status === 'Pending' || selectedOrder()?.status === 'Pending Payment',
+                  'status-verified': selectedOrder()?.status === 'Verified' || selectedOrder()?.status === 'Paid',
+                  'status-shipped': selectedOrder()?.status === 'Shipped',
+                  'status-delivered': selectedOrder()?.status === 'Delivered',
+                  'status-cancelled': selectedOrder()?.status === 'Cancelled'
+                }">{{ selectedOrder()?.status }}</span>
+            </p>
+            <p *ngIf="selectedOrder()?.awbNumber"><strong>Tracking AWB:</strong> {{ selectedOrder()?.awbNumber }}</p>
+          </div>
+          <div class="order-section">
+            <h3>Shipping Address</h3>
+            <p>{{ selectedOrder()?.shippingAddress }}</p>
+            <p>{{ selectedOrder()?.city }}, {{ selectedOrder()?.state }} {{ selectedOrder()?.zipCode }}</p>
+            <p>India</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 20px; margin-bottom: 10px;">Order Items</h3>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Product ID</th>
+              <th>Product Name</th>
+              <th>Price</th>
+              <th>Qty</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of selectedOrder()?.items">
+              <td>{{ item.productId }}</td>
+              <td>{{ item.productName }}</td>
+              <td>₹{{ item.price | number:'1.2-2' }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ (item.price || 0) * item.quantity | number:'1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <div style="text-align: right; margin-top: 20px; font-size: 1.2rem;">
+          <strong>Total Amount: ₹{{ selectedOrder()?.totalAmount | number:'1.2-2' }}</strong>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeOrderDetails()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" *ngIf="pendingOrderForAwb()" (click)="closeAwbModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()" style="max-width: 450px;">
+      <div class="modal-header">
+        <h2>Enter Tracking Details</h2>
+        <button class="close-btn" (click)="closeAwbModal()">✕</button>
+      </div>
+      <div class="modal-body" style="padding-top: 10px;">
+        <p style="margin-bottom: 20px; color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.5;">
+          Please enter the Shiprocket AWB tracking number for order <strong>{{ pendingOrderForAwb()?.orderNumber }}</strong>. This will mark the order as Shipped and notify the customer.
+        </p>
+        <div class="form-group">
+          <label style="font-weight: 500; margin-bottom: 8px; display: block;">AWB Tracking Number <span style="color: red;">*</span></label>
+          <input type="text" [ngModel]="awbInput()" (ngModelChange)="awbInput.set($event)" class="form-control" placeholder="e.g. 1234567890" autofocus style="width: 100%; padding: 12px; font-size: 1rem; border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: border-color 0.2s, box-shadow 0.2s;">
+        </div>
+      </div>
+      <div class="modal-footer" style="margin-top: 10px; border-top: 1px solid #e5e7eb; padding-top: 15px;">
+        <button type="button" class="btn btn-secondary" (click)="closeAwbModal()" style="border-radius: 8px; font-weight: 500;">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="confirmShipment()" [disabled]="!awbInput()" style="border-radius: 8px; font-weight: 500; background-color: var(--color-primary); display: flex; align-items: center; gap: 8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          Confirm Shipment
+        </button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" *ngIf="viewMessage" (click)="viewMessage = null">
+    <div class="modal-content glass-panel" (click)="$event.stopPropagation()" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2>Message Details</h2>
+        <button class="close-btn" (click)="viewMessage = null">✕</button>
+      </div>
+      <div class="modal-body" style="padding: 20px 0;">
+        <div style="margin-bottom: 15px;">
+          <strong>From:</strong> {{ viewMessage.name }} &lt;{{ viewMessage.email }}&gt;
+        </div>
+        <div style="margin-bottom: 15px;">
+          <strong>Subject:</strong> {{ viewMessage.subject }}
+        </div>
+        <div style="margin-bottom: 15px;">
+          <strong>Date:</strong> {{ viewMessage.createdAt | date:'medium' }}
+        </div>
+        <div style="padding: 15px; background: rgba(0,0,0,0.02); border-radius: 8px; border: 1px solid rgba(0,0,0,0.05); white-space: pre-wrap; font-size: 0.95rem; line-height: 1.6; margin-top: 20px;">
+          {{ viewMessage.message }}
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: flex-end; margin-top: 20px;">
+        <button class="btn btn-secondary" (click)="viewMessage = null">Close</button>
+        <button class="btn btn-primary" style="margin-left: 10px;" *ngIf="!viewMessage.isRead" (click)="adminService.markMessageAsRead(viewMessage.id); viewMessage.isRead = true;">Mark as Read</button>
+      </div>
+    </div>
+  </div>
+
+</div>

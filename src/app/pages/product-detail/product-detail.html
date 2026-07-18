@@ -1,0 +1,264 @@
+<div class="product-detail-page container">
+  
+  <div class="loading-state" *ngIf="productService.allProducts().length === 0">
+    <div class="spinner"></div>
+    <p>Loading product details...</p>
+  </div>
+
+  
+  <div class="error-state glass-panel" *ngIf="productService.allProducts().length > 0 && !product()">
+    <h2>Product Not Found</h2>
+    <p>We couldn't find the product you're looking for.</p>
+    <button class="btn btn-primary" routerLink="/shop">Return to Shop</button>
+  </div>
+
+  
+  <ng-container *ngIf="product() as p">
+    <div class="breadcrumb">
+      <a routerLink="/">Home</a>
+      <span class="separator">&gt;</span>
+      <a routerLink="/shop">Shop</a>
+      <span class="separator">&gt;</span>
+      <span class="current-cat">{{ p.category }}</span>
+      <span class="separator">&gt;</span>
+      <span class="current">{{ p.title }}</span>
+    </div>
+
+    <div class="product-main-container">
+      
+      <div class="product-gallery-col">
+        <div class="gallery-layout">
+          
+          <div class="thumbnail-strip" *ngIf="allImages().length > 0">
+            <div class="thumbnail-item" *ngFor="let img of allImages()" 
+                 [class.active]="currentImageUrl() === img"
+                 (mouseenter)="setActiveImage(img)" (click)="setActiveImage(img)">
+              <img [src]="img" [alt]="p.title">
+            </div>
+          </div>
+          
+          
+          <div class="product-image-main" (mousemove)="onImageMouseMove($event)" (mouseleave)="onImageMouseLeave($event)">
+            <div class="badges-container">
+              <span class="badge bestseller" *ngIf="p.isBestSeller">🔥 Bestseller</span>
+              <span class="badge hero" *ngIf="p.isHero">⭐ Hero</span>
+
+              <span class="badge new-arrival" *ngIf="p.isNewArrival">✨ New Arrival</span>
+            </div>
+            <img [src]="currentImageUrl()" [alt]="p.title" class="main-image fade-in-image">
+            <button class="zoom-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+            </button>
+          </div>
+        </div>
+
+        
+        <div class="quality-strip">
+          <div class="quality-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c19b49" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+            <span>100% Natural<br>Ingredients</span>
+          </div>
+          <div class="quality-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c19b49" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            <span>No Preservatives<br>No Additives</span>
+          </div>
+          <div class="quality-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c19b49" stroke-width="2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            <span>Lab Tested<br>for Purity</span>
+          </div>
+          <div class="quality-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c19b49" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span>Made with<br>Premium Nuts</span>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="product-info-col">
+        <span class="category-tag">{{ p.category | uppercase }}</span>
+        <h1 class="product-title">{{ p.title }}</h1>
+        
+        <div class="rating-row">
+          <div class="stars">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          </div>
+          <span class="reviews-count">4.9 (286 Reviews)</span>
+        </div>
+
+        <p class="short-description">
+          {{ p.description ? (p.description | slice:0:150) + '...' : 'Our signature blend of premium almonds, walnuts, pistachios, and seeds, sweetened naturally with pure Dhaga Mishri. Excellent for daily energy, brain health, and immunity.' }}
+        </p>
+
+        <div class="price-section">
+          <span class="current-price">₹{{ p.price | number:'1.2-2' }}</span>
+          <span class="original-price" *ngIf="p.originalPrice">₹{{ p.originalPrice | number:'1.2-2' }}</span>
+          <span class="discount-pill" *ngIf="p.discountPercentage">{{ p.discountPercentage }}% OFF</span>
+        </div>
+
+        <div class="feature-pills" *ngIf="p.features && p.features.length > 0">
+          <div class="feature-pill" *ngFor="let feature of p.features">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+            {{ feature }}
+          </div>
+        </div>
+
+        
+        <div class="action-row">
+          <div class="quantity-selector">
+            <button (click)="decreaseQuantity()" [disabled]="quantity() <= 1">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <span class="quantity-value">{{ quantity() }}</span>
+            <button (click)="increaseQuantity()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+          </div>
+          <button class="add-cart-btn" (click)="addToCart()" [class.in-cart]="cartItem()" [disabled]="p.pieces != null && p.pieces === 0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            <span>{{ cartItem() ? 'Added to Cart' : 'Add to Cart' }}</span>
+          </button>
+        </div>
+        
+        <button class="btn-buy-now" (click)="buyNow()" [disabled]="p.pieces != null && p.pieces === 0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          Buy It Now
+        </button>
+
+        <div class="delivery-pincode-section">
+          <div class="delivery-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            Check Delivery Time
+          </div>
+          <div class="pincode-input-group">
+            <input type="text" 
+                   [(ngModel)]="pincode" 
+                   maxlength="6" 
+                   placeholder="Enter 6-digit Pincode" 
+                   (input)="clearPincodeResult()"
+                   (keyup.enter)="checkPincode()">
+            <button class="check-btn" (click)="checkPincode()" [disabled]="isCheckingPincode() || pincode().length !== 6">
+              Check
+            </button>
+          </div>
+          <div class="pincode-result success-msg" *ngIf="deliveryCity() && !pincodeError()">
+            Deliverable to {{ deliveryCity() }}
+          </div>
+          <div class="pincode-result error-msg" *ngIf="pincodeError()">
+            {{ pincodeError() }}
+          </div>
+        </div>
+
+        <div class="trust-badges">
+          <div class="trust-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span>100% Secure Payment</span>
+          </div>
+          <div class="trust-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+            <span>Fast & Insured Delivery</span>
+          </div>
+          <div class="trust-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            <span>7 Days Easy Returns</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="benefits-banner-wrapper">
+      <div class="benefits-banner">
+        <div class="benefit-item">
+          <div class="icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c19b49" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          </div>
+          <div class="benefit-text">
+            <h4>Natural Energy Booster</h4>
+            <p>Keeps you active all day</p>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c19b49" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <div class="benefit-text">
+            <h4>Improves Immunity</h4>
+            <p>Strengthens your body defenses</p>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c19b49" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          </div>
+          <div class="benefit-text">
+            <h4>Aids Digestion</h4>
+            <p>Improves gut health naturally</p>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c19b49" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line></svg>
+          </div>
+          <div class="benefit-text">
+            <h4>Supports Brain Health</h4>
+            <p>Enhances memory & concentration</p>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c19b49" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          </div>
+          <div class="benefit-text">
+            <h4>Good for Heart</h4>
+            <p>Helps maintain heart wellness</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    
+    <div class="product-description-section" style="margin-top: 60px; padding: 40px 0; border-top: 1px solid rgba(0,0,0,0.06); position: relative;">
+      <h2 style="font-size: 1.8rem; font-family: 'Playfair Display', serif; font-weight: 700; color: #1f3322; margin-bottom: 20px;">Detailed Information</h2>
+      
+      <div class="description-text-wrapper" style="position: relative;">
+        <div class="description-content" [class.expanded]="isDescriptionExpanded() || !p.description || p.description.length <= 400">
+          <p class="product-description" style="font-size: 1.05rem; line-height: 1.8; color: #4a4a4a; white-space: pre-line; margin: 0;">{{ p.description || 'No description available for this product.' }}</p>
+        </div>
+        <div class="description-fade-overlay" *ngIf="!isDescriptionExpanded() && p.description && p.description.length > 400"></div>
+      </div>
+      
+      <div class="read-more-wrapper" *ngIf="p.description && p.description.length > 400" [class.is-expanded]="isDescriptionExpanded()">
+        <button class="read-more-clean-btn" (click)="toggleDescription()">
+          {{ isDescriptionExpanded() ? 'Read Less ▲' : 'Read More ▼' }}
+        </button>
+      </div>
+      
+      <div class="description-image-wrapper" *ngIf="p.descriptionImages && p.descriptionImages.length > 0" style="margin-top: 40px; display: flex; flex-direction: column; gap: 20px; align-items: center;">
+        <img *ngFor="let img of p.descriptionImages" [src]="img" alt="Detailed Product Information" style="max-width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+      </div>
+    </div>
+
+    
+    <div class="related-products-section" *ngIf="relatedProducts().length > 0">
+      <div class="section-header">
+        <h2 style="font-family: 'Playfair Display', serif; color: #1f3322;">You May Also Like</h2>
+      </div>
+      <div class="related-grid">
+        <div class="related-card glass-panel" *ngFor="let rel of relatedProducts()" [routerLink]="['/product', rel.id]">
+          <div class="related-image-wrapper">
+            <img [src]="rel.imageUrl" [alt]="rel.title">
+          </div>
+          <div class="related-info">
+            <span class="related-cat">{{ rel.category }}</span>
+            <h4 class="related-title">{{ rel.title }}</h4>
+            <div class="related-price">₹{{ rel.price | number:'1.2-2' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

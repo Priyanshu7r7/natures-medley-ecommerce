@@ -1,0 +1,208 @@
+<div class="checkout-page" *ngIf="!isSuccess()">
+  
+  <div class="checkout-container">
+    
+    
+    <div class="checkout-form-section">
+      <div class="checkout-header">
+        <h2>Checkout</h2>
+        <a href="#" routerLink="/shop" class="back-link">← Back to Shop</a>
+      </div>
+
+      <form #checkoutForm="ngForm" (ngSubmit)="onSubmit(checkoutForm)" class="checkout-form">
+        
+        <div class="form-section">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0;">Shipping & Contact</h3>
+            <button *ngIf="addressService.addresses().length > 0" type="button" class="back-link" style="background: none; border: none; cursor: pointer; font-size: 0.9rem;" (click)="toggleNewAddress()">
+              {{ showNewAddressForm() ? 'Use Saved Address' : '+ Add New Address' }}
+            </button>
+          </div>
+
+          
+          <div class="saved-addresses-list" *ngIf="addressService.addresses().length > 0 && !showNewAddressForm()">
+            <div class="address-card" 
+                 *ngFor="let addr of addressService.addresses()" 
+                 [class.selected]="selectedAddressId() === addr.id"
+                 (click)="selectedAddressId.set(addr.id || null)">
+              <div class="address-radio">
+                <input type="radio" name="selectedAddress" [value]="addr.id" [checked]="selectedAddressId() === addr.id">
+              </div>
+              <div class="address-details">
+                <div class="addr-name">{{ addr.full_name }} <span class="badge" *ngIf="addr.is_default">Default</span></div>
+                <div class="addr-line">{{ addr.street }}, {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</div>
+                <div class="addr-phone">Phone: {{ addr.phone }}</div>
+              </div>
+            </div>
+          </div>
+          
+          
+          <div class="new-address-form" *ngIf="showNewAddressForm()">
+            <div class="input-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" [ngModel]="authService.buyerUser()?.email || ''" required email placeholder="name@example.com">
+            </div>
+
+            <div class="form-row">
+              <div class="input-group">
+                <label for="firstName">First Name</label>
+                <input type="text" id="firstName" name="firstName" [ngModel]="authService.buyerUser()?.name?.split(' ')?.[0] || ''" [required]="showNewAddressForm()" placeholder="Jane">
+              </div>
+              <div class="input-group">
+                <label for="lastName">Last Name</label>
+                <input type="text" id="lastName" name="lastName" [ngModel]="authService.buyerUser()?.name?.split(' ')?.[1] || ''" [required]="showNewAddressForm()" placeholder="Doe">
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" name="phone" ngModel [required]="showNewAddressForm()" placeholder="+91 9501573744">
+            </div>
+
+            <div class="input-group">
+              <label for="address">Address (Street/Apartment)</label>
+              <input type="text" id="address" name="address" ngModel [required]="showNewAddressForm()" placeholder="123 Crafting Lane">
+            </div>
+
+            <div class="form-row multi-row">
+              <div class="input-group flex-2">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" ngModel [required]="showNewAddressForm()" placeholder="San Francisco">
+              </div>
+              <div class="input-group flex-1">
+                <label for="state">State / UT</label>
+                <input type="text" id="state" name="state" ngModel [required]="showNewAddressForm()" placeholder="Maharashtra">
+              </div>
+              <div class="input-group flex-1">
+                <label for="zip">PIN Code</label>
+                <input type="text" id="zip" name="zip" ngModel [required]="showNewAddressForm()" placeholder="400001">
+              </div>
+            </div>
+
+            <div class="checkbox-wrapper" *ngIf="authService.buyerUser()">
+              <label class="checkbox-label">
+                <input type="checkbox" name="saveNewAddress" [ngModel]="saveNewAddress()" (ngModelChange)="saveNewAddress.set($event)">
+                <span class="custom-checkbox"></span>
+                Save this address for future orders
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        
+        <div class="form-section">
+          <h3>Payment</h3>
+          <p class="payment-subtitle">All transactions are secure and encrypted.</p>
+          
+          <div class="payment-box razorpay-box">
+            <div class="payment-header" style="justify-content: center; background: rgba(0,0,0,0.02); padding: 25px;">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#425f38" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <h4 style="margin: 0; color: var(--color-primary); font-size: 1.1rem;">Secure Payment via Razorpay</h4>
+                <p style="margin: 0; color: var(--color-text-muted); font-size: 0.9rem; text-align: center;">You will be securely redirected to Razorpay to complete your payment using UPI, Credit/Debit Card, or Netbanking.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <button type="submit" class="pay-btn" [disabled]="isProcessing()">
+          <span *ngIf="!isProcessing()">Proceed to Pay • ₹{{ orderTotal() | number:'1.2-2' }}</span>
+          <span *ngIf="isProcessing()" class="loader-spinner"></span>
+          <span *ngIf="isProcessing()">Opening Secure Checkout...</span>
+        </button>
+        
+      </form>
+    </div>
+
+    
+    <div class="checkout-summary-section glass-panel">
+      
+      <div class="summary-items">
+        <div class="summary-item" *ngFor="let item of cartService.cartItems()">
+          <div class="item-img-wrapper">
+            <img [src]="item.product.imageUrl" [alt]="item.product.title">
+            <span class="item-qty-badge">{{ item.quantity }}</span>
+          </div>
+          <div class="item-info">
+            <h4>{{ item.product.title }}</h4>
+            <span class="item-category">{{ item.product.category }}</span>
+          </div>
+          <div class="item-price">
+            ₹{{ (item.product.price * item.quantity) | number:'1.2-2' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-divider"></div>
+
+      
+      <div class="discount-box" *ngIf="!appliedCoupon()">
+        <input type="text" placeholder="Discount code or gift card" [ngModel]="couponInput()" (ngModelChange)="couponInput.set($event)" (keyup.enter)="applyCoupon()" style="text-transform: uppercase;">
+        <button type="button" class="apply-btn" (click)="applyCoupon()" [disabled]="isApplyingCoupon()">
+          {{ isApplyingCoupon() ? '...' : 'Apply' }}
+        </button>
+      </div>
+      <div class="error-msg" *ngIf="couponError()" style="color: #ef4444; font-size: 0.85rem; margin-top: 5px; margin-bottom: 10px;">
+        {{ couponError() }}
+      </div>
+      
+      <div class="applied-coupon-box" *ngIf="appliedCoupon()" style="background: rgba(16,185,129,0.1); border: 1px solid #10B981; border-radius: 8px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 8px; color: #10B981;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+          <strong style="font-size: 1.1rem; text-transform: uppercase;">{{ appliedCoupon()?.code }}</strong>
+        </div>
+        <button type="button" class="remove-coupon-btn" (click)="removeCoupon()" style="background: none; border: none; color: #ef4444; font-size: 1.2rem; cursor: pointer;">✕</button>
+      </div>
+
+      <div class="summary-divider"></div>
+
+      <h3>Order Summary</h3>
+
+
+      
+      <div class="totals-table">
+        <div class="totals-row">
+          <span>Subtotal</span>
+          <span>₹{{ cartService.cartSubtotal() | number:'1.2-2' }}</span>
+        </div>
+        <div class="totals-row" *ngIf="appliedCoupon()" style="color: #10B981; font-weight: 500;">
+          <span>Discount ({{ appliedCoupon()?.discountPercentage }}% OFF)</span>
+          <span>- ₹{{ discountAmount() | number:'1.2-2' }}</span>
+        </div>
+
+      </div>
+
+      <div class="summary-divider"></div>
+
+      <div class="final-total">
+        <span>Total</span>
+        <div class="total-price-wrapper">
+          <span class="currency">INR</span>
+          <strong class="total-price">₹{{ orderTotal() | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+
+      
+    </div>
+
+  </div>
+</div>
+
+
+<div class="success-screen" *ngIf="isSuccess()">
+  <div class="success-card glass-panel">
+    <div class="success-icon-wrapper">
+      <div class="success-checkmark">✓</div>
+    </div>
+    <h2>Order Confirmed!</h2>
+    <p>Thank you for shopping with Nature's Medley. Your order has been successfully placed.</p>
+    <div class="receipt-box">
+      <span>Order Number: <strong>#{{ orderNumber }}</strong></span>
+      <span>A confirmation email has been sent.</span>
+    </div>
+    <button class="btn btn-primary" (click)="continueShopping()">Continue Shopping</button>
+  </div>
+</div>

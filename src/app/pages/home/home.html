@@ -1,0 +1,437 @@
+
+<app-hero></app-hero>
+
+
+<div class="marquee-wrapper marquee-gold">
+  <div class="marquee-track">
+    <span class="marquee-item">JEERA • SAUNF • AJWAIN • METHI • DHANIYA • 5 SEEDS FOR DIGESTION • KIDS FORMULA • NO REFINED SUGAR • 100% NATURAL</span>
+    <span class="marquee-item">JEERA • SAUNF • AJWAIN • METHI • DHANIYA • 5 SEEDS FOR DIGESTION • KIDS FORMULA • NO REFINED SUGAR • 100% NATURAL</span>
+    <span class="marquee-item">JEERA • SAUNF • AJWAIN • METHI • DHANIYA • 5 SEEDS FOR DIGESTION • KIDS FORMULA • NO REFINED SUGAR • 100% NATURAL</span>
+  </div>
+</div>
+
+
+<section class="social-proof-strip">
+  <div class="container proof-container">
+    <div class="proof-item">
+      <span class="proof-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+      <span class="proof-text"><strong>1,200+ Families</strong> Trust Nature's Medley</span>
+    </div>
+    <div class="proof-separator"></div>
+    <div class="proof-item">
+      <span class="proof-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+      <span class="proof-text"><strong>4.9/5 Rating</strong> from 380+ Verified Reviews</span>
+    </div>
+    <div class="proof-separator"></div>
+    <div class="proof-item">
+      <span class="proof-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span>
+      <span class="proof-text"><strong>Free Delivery</strong> Across India on Orders ₹499+</span>
+    </div>
+    <div class="proof-separator"></div>
+    <div class="proof-item">
+      <span class="proof-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
+      <span class="proof-text"><strong>100% Satisfaction</strong> Guarantee</span>
+    </div>
+  </div>
+</section>
+
+
+<section class="section-bestsellers">
+  <div class="bestsellers-header container">
+    <h2 class="bestsellers-title">Bestseller Superfoods</h2>
+    <button class="browse-all-link" routerLink="/shop">BROWSE ALL</button>
+  </div>
+
+  
+  <div class="carousel-track-wrapper">
+    <div class="carousel-track" #carouselTrack>
+      <div class="ec-card" *ngFor="let prod of bestsellerProducts" [routerLink]="['/product', prod.id]" style="cursor: pointer;">
+        
+        <div class="ec-image-zone">
+          <img [src]="prod.imageUrl" [alt]="prod.title" class="ec-product-img">
+        </div>
+        
+        <div class="ec-info">
+          <h3 class="ec-title">{{ prod.title }}</h3>
+          <span class="ec-badge" *ngIf="prod.badge">{{ prod.badge }}</span>
+          <span class="ec-badge ec-badge-new" *ngIf="!prod.badge && prod.isNewArrival">New Arrival</span>
+          <div class="ec-price-line">
+            <span class="ec-price">₹{{ prod.price }}</span>
+            <span class="ec-original" *ngIf="prod.originalPrice">₹{{ prod.originalPrice }}</span>
+          </div>
+          <div class="ec-meta">
+            <span>Quality: <strong>100% Natural</strong></span>
+            <span>Sugar: <strong>No Refined Sugar</strong></span>
+          </div>
+          <div class="ec-actions">
+            <button class="ec-add-btn" (click)="addToCart(prod, $event)">ADD TO CART</button>
+            <button class="ec-buy-btn" (click)="buyNow(prod, $event)">BUY NOW</button>
+          </div>
+        </div>
+      </div>
+
+      
+      <div *ngIf="bestsellerProducts.length === 0" class="ec-empty">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path></svg>
+        <h3>No Bestsellers Yet</h3>
+        <p>Mark products as best sellers in the admin panel.</p>
+        <button class="ec-add-btn" routerLink="/shop">Shop All Products</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<main class="home-main">
+  
+  <section class="section-problem-solution container">
+    <div class="section-header-center">
+      <span class="badge">Why We Exist</span>
+      <h2>Tired of Unhealthy, Sugar-Loaded Snacks?</h2>
+      <p>Modern fast-paced living makes everyday family nutrition hard. Here is how Nature's Medley bridges the gap.</p>
+    </div>
+
+    <div class="problem-solution-grid glass-panel">
+      <div class="panel-column problem-panel">
+        <div class="column-header problem-header">
+          <span class="header-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
+          <h3>Are you facing this?</h3>
+        </div>
+        <ul class="comparison-list problem-list">
+          <li>
+            <span class="bullet-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></span>
+            <div class="item-text">
+              <strong>Kids Refusing Healthy Food</strong>
+              <p>Children push away nutritious foods and demand sugar-laden commercial chocolate mixes.</p>
+            </div>
+          </li>
+          <li>
+            <span class="bullet-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></span>
+            <div class="item-text">
+              <strong>After-Meal Bloating & Indigestion</strong>
+              <p>Constant heavy stomach, gas, or slow digestion after consuming daily meals.</p>
+            </div>
+          </li>
+          <li>
+            <span class="bullet-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></span>
+            <div class="item-text">
+              <strong>Afternoon Energy Crashes</strong>
+              <p>Feeling exhausted and lethargic by 3 PM, relying on caffeine or unhealthy snacks.</p>
+            </div>
+          </li>
+          <li>
+            <span class="bullet-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></span>
+            <div class="item-text">
+              <strong>Hidden Refined Sugars</strong>
+              <p>Even so-called "healthy" packaged foods are packed with inflammatory white sugar.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="panel-column solution-panel">
+        <div class="column-header solution-header">
+          <span class="header-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 12h3v8h14v-8h3L12 2z"></path></svg></span>
+          <h3>Nature's Medley Solves It</h3>
+        </div>
+        <ul class="comparison-list solution-list">
+          <li>
+            <span class="bullet-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 11 15 16 10"></polyline></svg></span>
+            <div class="item-text">
+              <strong>Kids Dry Fruit Powder (Chocolate Flavor)</strong>
+              <p>Over 15 dry fruits & seeds with pure cocoa. Just add warm milk — kids absolutely love the taste!</p>
+            </div>
+          </li>
+          <li>
+            <span class="bullet-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 11 15 16 10"></polyline></svg></span>
+            <div class="item-text">
+              <strong>5-Seed Digestive Mix (Jeera·Saunf·Ajwain·Methi·Dhaniya)</strong>
+              <p>Traditional multi-seed blend taken post-meals to instantly soothe digestion and eliminate bloating.</p>
+            </div>
+          </li>
+          <li>
+            <span class="bullet-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 11 15 16 10"></polyline></svg></span>
+            <div class="item-text">
+              <strong>Dry Fruit Powder with Dhaga Mishri</strong>
+              <p>Sustained natural plant protein & healthy fats for vibrant, all-day stable physical energy.</p>
+            </div>
+          </li>
+          <li>
+            <span class="bullet-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 11 15 16 10"></polyline></svg></span>
+            <div class="item-text">
+              <strong>0% Refined Sugar — 100% Dhaga Mishri</strong>
+              <p>Sweetened exclusively with cooling Ayurvedic rock sugar threads. Zero inflammatory additives.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  
+  
+  <section class="section-ingredients container">
+    <div class="section-header-center">
+      <span class="badge">Ancient Seeds • Modern Science</span>
+      <h2>What Makes Our 5-Seed Digestive Mix So Powerful?</h2>
+      <p>Each traditional seed plays a scientifically proven role in restoring optimal gut function. Click any card to reveal its scientific benefit!</p>
+    </div>
+
+    <div class="ingredients-flip-grid">
+      <div class="ingredient-flip-card" *ngFor="let ing of ingredients(); let i = index" [class.flipped]="ing.flipped" (click)="toggleFlip(i)">
+        <div class="flip-card-inner">
+          
+          <div class="flip-card-front glass-panel">
+            <div class="ing-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 12h3v8h14v-8h3L12 2z"></path></svg>
+            </div>
+            <h3 class="ing-name">{{ ing.name }}</h3>
+            <span class="ing-hindi">({{ ing.hindiName }})</span>
+            <span class="flip-prompt">Click to reveal benefit ⤻</span>
+          </div>
+          
+          <div class="flip-card-back glass-panel">
+            <h4 class="ing-benefit">{{ ing.benefit }}</h4>
+            <p class="ing-desc">{{ ing.description }}</p>
+            <span class="flip-prompt">Click to flip back ⤺</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="section-star-product container">
+    <div class="star-product-box glass-panel">
+      <div class="star-image-col">
+        <img src="prod_dryfruit_benefits.jpg" alt="7 Core Benefits of Dry Fruit Powder" class="star-deep-image">
+      </div>
+      <div class="deep-dive-content">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+          <span class="category-pill" style="margin-bottom: 0;">Dry Fruit Powders</span>
+        </div>
+        <h2>7 Health Benefits in Every Single Scoop</h2>
+        <p class="star-subtext">Our premium Dry Fruit Powder with Dhaga Mishri is meticulously crafted to support every major body system in both growing children and working adults.</p>
+        
+        <div class="benefits-list-v2">
+          <div class="benefit-item-v2"><span class="b-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span> <strong>Surging Energy:</strong> Complex carbs & healthy fats prevent afternoon fatigue.</div>
+          <div class="benefit-item-v2"><span class="b-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></span> <strong>Clean Plant Protein:</strong> High-density amino acids for daily muscle repair & stamina.</div>
+          <div class="benefit-item-v2"><span class="b-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span> <strong>Robust Immunity:</strong> Rich in zinc, selenium, and vital natural plant antioxidants.</div>
+          <div class="benefit-item-v2"><span class="b-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></span> <strong>Sharp Brain Function:</strong> Essential Omega-3 fatty acids from premium walnuts & seeds.</div>
+          <div class="benefit-item-v2"><span class="b-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></span> <strong>Smooth Digestion:</strong> Rich dietary fibre combined with cooling Dhaga Mishri.</div>
+          <div class="benefit-item-v2"><span class="b-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></span> <strong>Optimal Heart Health:</strong> Zero cholesterol, high in mono-unsaturated healthy fats.</div>
+          <div class="benefit-item-v2"><span class="b-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 3h-6l3-3z"></path><path d="M12 22l-3-3h6l-3 3z"></path><path d="M6 12L3 9v6l3-3z"></path><path d="M18 12l3 3V9l-3 3z"></path></svg></span> <strong>Strong Bones & Teeth:</strong> Excellent source of highly bioavailable natural calcium.</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="section-guarantee container">
+    <div class="guarantee-box glass-panel">
+      <div class="guarantee-icon-box">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      </div>
+      <div class="guarantee-content">
+        <h2>30-Day Pure Satisfaction Guarantee</h2>
+        <p>We are incredibly proud of the supreme purity and phenomenal taste of our traditional superfoods. If you or your family aren't 100% delighted with your purchase, let us know within 30 days and we will issue a complete refund. No questions asked. No hassle. Because we believe your peace of mind is just as important as your nutrition.</p>
+      </div>
+    </div>
+
+
+  </section>
+
+  
+  <section class="section-testimonials container">
+    <div class="section-header-center">
+      <span class="badge">Real Results</span>
+      <h2>Stories from 1,200+ Thriving Families</h2>
+      <p>Discover how Nature's Medley is transforming daily habits across India.</p>
+    </div>
+
+    <div class="testimonials-grid">
+      <div class="testimonial-card glass-panel">
+        <div class="star-group">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </div>
+        <span class="verified-tag">✓ Verified Buyer</span>
+        <p class="review-text">"My 7-year-old son used to throw tantrums when drinking plain milk. I tried the Nature's Medley Kids Chocolate Dry Fruit Powder, and now he literally asks for his morning milk! I love that there's zero white sugar."</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">P</div>
+          <div class="reviewer-info">
+            <h4>Priya Mehta</h4>
+            <span>Mother of two • Mumbai</span>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card glass-panel">
+        <div class="star-group">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </div>
+        <span class="verified-tag">✓ Verified Buyer</span>
+        <p class="review-text">"As a busy IT professional, I used to get terrible bloating and lethargy after lunch. I started taking a spoonful of their 5-Seed Digestive Mix with warm water post-meal. The relief is instant and remarkable!"</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">R</div>
+          <div class="reviewer-info">
+            <h4>Rajesh Iyer</h4>
+            <span>Senior Software Architect • Bengaluru</span>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card glass-panel">
+        <div class="star-group">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#EAB308" stroke="#EAB308" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </div>
+        <span class="verified-tag">✓ Verified Buyer</span>
+        <p class="review-text">"My aging parents have been taking the Dry Fruit Powder with Dhaga Mishri for two months now. Their daily energy levels and appetite have improved significantly. It tastes completely authentic, just like homemade."</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">S</div>
+          <div class="reviewer-info">
+            <h4>Sunita Sharma</h4>
+            <span>High School Principal • Delhi</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <div class="marquee-wrapper marquee-dark">
+    <div class="marquee-track">
+      <span class="marquee-item">#BunkTheJunk • OUR PRODUCTS ARE FREE FROM PALM OIL, ARTIFICIAL COLORS, PRESERVATIVES, AND REFINED WHITE SUGAR</span>
+      <span class="marquee-item">#BunkTheJunk • OUR PRODUCTS ARE FREE FROM PALM OIL, ARTIFICIAL COLORS, PRESERVATIVES, AND REFINED WHITE SUGAR</span>
+      <span class="marquee-item">#BunkTheJunk • OUR PRODUCTS ARE FREE FROM PALM OIL, ARTIFICIAL COLORS, PRESERVATIVES, AND REFINED WHITE SUGAR</span>
+    </div>
+  </div>
+
+  
+  <section class="section-how-to-use container">
+    <div class="section-header-center">
+      <span class="badge">Easy Integration</span>
+      <h2>Versatile & Delicious Nutrition</h2>
+      <p>Discover how easy it is to incorporate Nature's Medley into your family's daily lifestyle.</p>
+    </div>
+
+    <div class="how-to-grid">
+      <div class="how-step-card glass-panel">
+        <div class="step-num">01</div>
+        <img src="01.jpg" alt="Morning Routine" class="step-image">
+        <h3>Nourishing Drink</h3>
+        <p>Add our premium Dry Fruit Powder to warm or cold milk for a delicious, nutrient-dense drink that provides sustained energy throughout your day.</p>
+      </div>
+      <div class="how-step-card glass-panel">
+        <div class="step-num">02</div>
+        <img src="02.jpg" alt="Post Meal Digestive" class="step-image">
+        <h3>Daily Delight for Kids</h3>
+        <p>Specially formulated for children, our kid-friendly blends ensure your little ones get vital natural nutrients for healthy growth and development.</p>
+      </div>
+      <div class="how-step-card glass-panel">
+        <div class="step-num">03</div>
+        <img src="03.jpg" alt="Evening Energy" class="step-image">
+        <h3>Versatile Daily Usage</h3>
+        <p>Easily incorporate our powders into your daily routine by mixing with milk, adding to warm water, or stirring into your favorite porridge or breakfast bowls.</p>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="container section-categories-grid">
+    <div class="section-header-center">
+      <span class="badge">Comprehensive Range</span>
+      <h2>Explore All Superfood Categories</h2>
+      <p>Handcrafted traditional nutrition for every age and requirement.</p>
+    </div>
+    <app-category-grid [categories]="categories()"></app-category-grid>
+  </section>
+
+  
+  <section class="section-ecommerce container">
+    <div class="ecommerce-banner glass-panel">
+      <div class="ecommerce-content">
+        <span class="badge" style="margin: 0 auto 15px auto; background: rgba(255,255,255,0.8); border: 1px solid var(--color-border); letter-spacing: 1.5px;">FAST NATIONWIDE SHIPPING</span>
+        <h2>Buy Premium Superfoods & Healthy Snacks Online</h2>
+        <p class="seo-subtitle">Looking for <strong>100% natural organic superfoods</strong> or <strong>guilt-free roasted seeds</strong>? Nature's Medley makes it easy to <strong>buy premium dry fruits online</strong>. Shop our top-rated nutrition products across India's largest trusted marketplaces for fast delivery and verified reviews.</p>
+        
+        <div class="keyword-tags">
+          <span class="keyword-tag">✓ Diet & Weight Loss Snacks</span>
+          <span class="keyword-tag">✓ Zero Preservatives</span>
+          <span class="keyword-tag">✓ Immunity Boosters</span>
+        </div>
+      </div>
+      
+      <div class="ecommerce-platforms">
+        <a href="#" class="platform-card amazon-card">
+          <div class="platform-logo-box">
+             <span class="platform-name">Amazon</span>
+             <span class="platform-subtext">Prime Delivery Available</span>
+          </div>
+          <div class="platform-hover-bar"></div>
+        </a>
+        
+        <a href="#" class="platform-card flipkart-card">
+          <div class="platform-logo-box">
+             <span class="platform-name">Flipkart</span>
+             <span class="platform-subtext">Assured Quality</span>
+          </div>
+          <div class="platform-hover-bar"></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="section-blogs container">
+    <div class="section-header-split">
+      <div>
+        <span class="badge">Latest Insights</span>
+        <h2>Nourish Your Knowledge</h2>
+      </div>
+      <button class="btn btn-outline" routerLink="/about">Read All Articles <span class="arrow">→</span></button>
+    </div>
+
+    <div class="blogs-grid">
+      <div class="blog-card glass-panel" routerLink="/about">
+        <img src="prod_sweet_sattu.jpg" alt="Ayurvedic Wisdom" class="blog-img">
+        <div class="blog-content">
+          <span class="blog-date">June 24, 2026 • Nutrition</span>
+          <h3>Ayurvedic Wisdom: Why Dhaga Mishri is Superior to Refined White Sugar</h3>
+          <p>Explore the cooling properties and superior digestive benefits of rock sugar threads in daily family nutrition.</p>
+          <span class="read-more">Read Article →</span>
+        </div>
+      </div>
+      <div class="blog-card glass-panel" routerLink="/about">
+        <img src="prod_seeds_jar.jpg" alt="Power of 5 Seeds" class="blog-img">
+        <div class="blog-content">
+          <span class="blog-date">June 20, 2026 • Gut Health</span>
+          <h3>The Complete Science Behind Jeera, Saunf, Ajwain, Methi & Dhaniya</h3>
+          <p>Discover how this specific ancient 5-seed synergy eliminates post-meal bloating and restores active metabolism.</p>
+          <span class="read-more">Read Article →</span>
+        </div>
+      </div>
+      <div class="blog-card glass-panel" routerLink="/about">
+        <img src="0003.jpg" alt="Kids Nutrition" class="blog-img">
+        <div class="blog-content">
+          <span class="blog-date">June 15, 2026 • Kids Health</span>
+          <h3>Raising Strong Kids: Eliminating Commercial Malt Mixes for Pure Plant Nutrition</h3>
+          <p>Why commercial health drinks are 70% white sugar and how switching to real dry fruit powder transforms childhood growth.</p>
+          <span class="read-more">Read Article →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+</main>

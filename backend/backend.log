@@ -1,0 +1,49 @@
+2026/07/07 08:08:30 Connection to PostgreSQL database successful.
+2026/07/07 08:08:30 Auto-migration complete. Database tables are up to date.
+2026/07/07 08:08:30 Successfully loaded 23914 unique pincodes.
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] GET    /uploads/*filepath        --> github.com/gin-gonic/gin.(*RouterGroup).createStaticHandler.func1 (4 handlers)
+[GIN-debug] HEAD   /uploads/*filepath        --> github.com/gin-gonic/gin.(*RouterGroup).createStaticHandler.func1 (4 handlers)
+[GIN-debug] GET    /api/pincode/:code        --> github.com/intodiy/backend/handlers.CheckPincode (4 handlers)
+[GIN-debug] POST   /api/auth/signup          --> github.com/intodiy/backend/handlers.Signup (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/intodiy/backend/handlers.Login (4 handlers)
+[GIN-debug] POST   /api/auth/admin-login     --> github.com/intodiy/backend/handlers.AdminLogin (4 handlers)
+[GIN-debug] GET    /api/user/addresses       --> github.com/intodiy/backend/handlers.GetAddresses (4 handlers)
+[GIN-debug] POST   /api/user/addresses       --> github.com/intodiy/backend/handlers.AddAddress (4 handlers)
+[GIN-debug] DELETE /api/user/addresses/:id   --> github.com/intodiy/backend/handlers.DeleteAddress (4 handlers)
+[GIN-debug] PUT    /api/user/addresses/:id/default --> github.com/intodiy/backend/handlers.SetDefaultAddress (4 handlers)
+[GIN-debug] GET    /api/settings             --> github.com/intodiy/backend/handlers.GetSettings (4 handlers)
+[GIN-debug] POST   /api/admin/products       --> github.com/intodiy/backend/handlers.AddProduct (4 handlers)
+[GIN-debug] GET    /api/admin/products       --> github.com/intodiy/backend/handlers.GetProducts (4 handlers)
+[GIN-debug] PUT    /api/admin/products/:id   --> github.com/intodiy/backend/handlers.UpdateProduct (4 handlers)
+[GIN-debug] DELETE /api/admin/products/:id   --> github.com/intodiy/backend/handlers.DeleteProduct (4 handlers)
+[GIN-debug] POST   /api/admin/upload         --> github.com/intodiy/backend/handlers.UploadImage (4 handlers)
+[GIN-debug] PUT    /api/admin/settings/:key  --> github.com/intodiy/backend/handlers.UpdateSetting (4 handlers)
+[GIN-debug] POST   /api/admin/offers         --> github.com/intodiy/backend/handlers.CreateOffer (4 handlers)
+[GIN-debug] GET    /api/admin/offers         --> github.com/intodiy/backend/handlers.GetOffers (4 handlers)
+[GIN-debug] DELETE /api/admin/offers/:id     --> github.com/intodiy/backend/handlers.DeleteOffer (4 handlers)
+[GIN-debug] GET    /api/admin/categories     --> github.com/intodiy/backend/handlers.GetCategories (4 handlers)
+[GIN-debug] POST   /api/admin/categories     --> github.com/intodiy/backend/handlers.CreateCategory (4 handlers)
+[GIN-debug] DELETE /api/admin/categories/:id --> github.com/intodiy/backend/handlers.DeleteCategory (4 handlers)
+[GIN-debug] GET    /api/admin/orders         --> github.com/intodiy/backend/handlers.GetOrders (4 handlers)
+[GIN-debug] GET    /api/admin/orders/:id/tracking --> github.com/intodiy/backend/handlers.GetOrderTracking (4 handlers)
+[GIN-debug] PUT    /api/admin/orders/:id/status --> github.com/intodiy/backend/handlers.UpdateOrderStatus (4 handlers)
+[GIN-debug] GET    /api/admin/coupons        --> github.com/intodiy/backend/handlers.GetCoupons (4 handlers)
+[GIN-debug] POST   /api/admin/coupons        --> github.com/intodiy/backend/handlers.CreateCoupon (4 handlers)
+[GIN-debug] DELETE /api/admin/coupons/:id    --> github.com/intodiy/backend/handlers.DeleteCoupon (4 handlers)
+[GIN-debug] PUT    /api/admin/coupons/:id/toggle --> github.com/intodiy/backend/handlers.ToggleCouponStatus (4 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/intodiy/backend/handlers.GetCategories (4 handlers)
+[GIN-debug] POST   /api/orders               --> github.com/intodiy/backend/handlers.CreateOrder (4 handlers)
+[GIN-debug] POST   /api/orders/verify        --> github.com/intodiy/backend/handlers.VerifyPayment (4 handlers)
+[GIN-debug] GET    /api/my-orders            --> github.com/intodiy/backend/handlers.GetMyOrders (4 handlers)
+[GIN-debug] POST   /api/coupons/validate     --> github.com/intodiy/backend/handlers.ValidateCoupon (4 handlers)
+[GIN-debug] GET    /health                   --> main.main.func2 (4 handlers)
+2026/07/07 08:08:30 Server starting on port 8081...
+[GIN-debug] Listening and serving HTTP on :8081
+[GIN] 2026/07/07 - 08:08:55 | 200 |     836.957µs |             ::1 | GET      "/api/admin/products"
+[GIN] 2026/07/07 - 08:09:14 | 200 |    34.33623ms |             ::1 | PUT      "/api/admin/products/19"

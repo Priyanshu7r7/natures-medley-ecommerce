@@ -1,0 +1,30 @@
+<div class="category-card group" [routerLink]="['/shop']" [queryParams]="{category: category.title}">
+  <div class="card-inner-bg">
+    <div class="image-wrapper">
+      @if (category.imageUrl) {
+        <img [src]="category.imageUrl" [alt]="category.title">
+      } @else {
+        
+        <div class="image-placeholder">
+          <div class="placeholder-content">
+            <span class="placeholder-icon">📸</span>
+            <span class="placeholder-text">Link Required</span>
+          </div>
+        </div>
+      }
+      
+      
+      <div class="card-overlay">
+        <div class="overlay-content">
+          <p class="description">{{ category.description }}</p>
+          <button class="btn quick-view">Initiate Scan</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card-footer">
+      <h3>{{ category.title }}</h3>
+      <span class="explore-link">Enter <span class="arrow">→</span></span>
+    </div>
+  </div>
+</div>

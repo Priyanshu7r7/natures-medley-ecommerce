@@ -1,0 +1,189 @@
+<div class="shop-page container">
+  
+  <header class="shop-header">
+    <div class="shop-title-area">
+      <h1>Nature's Medley Shop</h1>
+      <p>Explore our premium selection of traditional superfoods and healthy snacks.</p>
+    </div>
+    
+    <div class="shop-controls glass-panel">
+      
+      
+      <button class="mobile-filter-btn btn" (click)="isMobileFilterOpen.set(true)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+        Filters
+      </button>
+
+      <div class="controls-right" style="margin-left: auto;">
+        <div class="layout-toggle">
+          <button 
+            class="layout-btn" 
+            [class.active]="layoutView() === 'grid'" 
+            (click)="setLayout('grid')" 
+            title="Grid View">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          </button>
+          <button 
+            class="layout-btn" 
+            [class.active]="layoutView() === 'list'" 
+            (click)="setLayout('list')" 
+            title="List View">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <div class="sort-box">
+          <select aria-label="Sort products" (change)="onSortChange($event)">
+            <option value="Sort by: Featured">Sort by: Featured</option>
+            <option value="Price: Low to High">Price: Low to High</option>
+            <option value="Price: High to Low">Price: High to Low</option>
+            <option value="Newest Arrivals">Newest Arrivals</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="shop-layout">
+    
+    <div class="mobile-filter-overlay" [class.active]="isMobileFilterOpen()" (click)="isMobileFilterOpen.set(false)"></div>
+
+    
+    <aside class="shop-sidebar glass-panel" [class.mobile-open]="isMobileFilterOpen()">
+      
+      <div class="sidebar-header">
+        <h3>Filters</h3>
+        <button class="close-filter-btn" (click)="isMobileFilterOpen.set(false)">✕</button>
+      </div>
+      
+      
+      <div class="filter-search-box">
+        <span class="icon">🔍</span>
+        <input type="text" placeholder="Find a category..." (input)="onCategorySearch($event)">
+      </div>
+
+      <ul class="category-list">
+        <li>
+          <label class="checkbox-label category-checkbox" [class.active]="activeCategories().length === 0">
+            <input type="checkbox" [checked]="activeCategories().length === 0" (change)="clearCategories()">
+            <span class="custom-checkbox"></span>
+            <span class="cat-name">All Products</span>
+            <span class="count-badge">{{ counts().parent['All Products'] }}</span>
+          </label>
+        </li>
+        <li *ngFor="let cat of displayedCategories()">
+          <label class="checkbox-label category-checkbox" [class.active]="isCategoryActive(cat.name)">
+            <input type="checkbox" [checked]="isCategoryActive(cat.name)" (change)="toggleCategory(cat.name)">
+            <span class="custom-checkbox"></span>
+            <span class="cat-name">{{ cat.name }}</span>
+            <span class="count-badge" *ngIf="counts().parent[cat.name]">{{ counts().parent[cat.name] }}</span>
+          </label>
+        </li>
+      </ul>
+      
+      <div class="filter-divider"></div>
+      
+      
+      <h3>Price</h3>
+      <div class="price-pills">
+        <button class="price-pill" [class.active]="activePriceRange() === 'all'" (click)="setPriceRange('all')">Any</button>
+        <button class="pill-btn" [class.active]="activePriceRange() === 'under1000'" (click)="setPriceRange('under1000')">Under ₹1000</button>
+        <button class="pill-btn" [class.active]="activePriceRange() === '1000to2000'" (click)="setPriceRange('1000to2000')">₹1000 - ₹2000</button>
+        <button class="pill-btn" [class.active]="activePriceRange() === 'over2000'" (click)="setPriceRange('over2000')">Over ₹2000</button>
+      </div>
+
+      <div class="filter-divider"></div>
+      
+      
+      <h3>Availability</h3>
+      <label class="checkbox-label">
+        <input type="checkbox" checked>
+        <span class="custom-checkbox"></span>
+        In Stock
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox">
+        <span class="custom-checkbox"></span>
+        Pre-order
+      </label>
+    </aside>
+
+    
+    <main class="shop-main">
+      
+      
+      <div class="active-filters-bar glass-panel" *ngIf="activeCategories().length > 0 || activePriceRange() !== 'all' || searchQuery()">
+        <span class="filters-label">Active Filters:</span>
+        
+        <div class="filter-chip" *ngFor="let cat of activeCategories()">
+          Category: <strong>{{ cat }}</strong> 
+          <button class="remove-chip" (click)="removeCategory(cat)">✕</button>
+        </div>
+        
+
+        <div class="filter-chip" *ngIf="activePriceRange() !== 'all'">
+          Price: <strong>
+            <ng-container *ngIf="activePriceRange() === 'under1000'">Under ₹1000</ng-container>
+            <ng-container *ngIf="activePriceRange() === '1000to2000'">₹1000 - ₹2000</ng-container>
+            <ng-container *ngIf="activePriceRange() === 'over2000'">Over ₹2000</ng-container>
+          </strong> 
+          <button class="remove-chip" (click)="removePrice()">✕</button>
+        </div>
+
+        <div class="filter-chip" *ngIf="searchQuery()">
+          Search: <strong>"{{ searchQuery() }}"</strong> 
+          <button class="remove-chip" (click)="searchQuery.set('')">✕</button>
+        </div>
+        
+        <button class="clear-all-btn" (click)="clearCategories(); removePrice(); searchQuery.set('')">Clear All</button>
+      </div>
+
+      <div class="results-info">
+        <span>Showing {{ filteredProducts().length }} results</span>
+      </div>
+      
+      <div class="product-grid" [class.list-view]="layoutView() === 'list'">
+        <div class="product-card glass-panel" *ngFor="let product of filteredProducts(); let i = index" [style.animation-delay]="(i * 0.05) + 's'" [routerLink]="['/product', product.id]" style="cursor: pointer;">
+          <div class="card-image-wrapper">
+            <span class="product-badge" *ngIf="product.badge">{{ product.badge }}</span>
+            <button class="save-item-btn" [class.saved]="accountService.isSaved(product.id)" (click)="toggleSavedItem(product.id, $event)" aria-label="Save item">
+              <svg width="20" height="20" viewBox="0 0 24 24" [attr.fill]="accountService.isSaved(product.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+            <img [src]="product.imageUrl" [alt]="product.title" class="product-img">
+            
+
+          </div>
+          
+          <div class="card-details">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span class="product-category" style="margin-bottom: 0;">{{ product.category }}</span>
+              <span *ngIf="product.isNewArrival" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 12px; display: flex; align-items: center; gap: 4px;">✨ New</span>
+            </div>
+            <h3 class="product-title">{{ product.title }}</h3>
+            <div class="product-bottom-row">
+              <div class="price-container">
+                <span class="product-price">₹{{ product.price | number:'1.2-2' }}</span>
+                <span class="original-price" *ngIf="product.originalPrice">₹{{ product.originalPrice | number:'1.2-2' }}</span>
+              </div>
+              <button class="add-to-cart-btn" aria-label="Add to cart" (click)="addToCart(product, $event)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="empty-state glass-panel" *ngIf="filteredProducts().length === 0">
+        <div class="empty-icon">🔍</div>
+        <h3>No products found</h3>
+        <p>We couldn't find any products matching your exact filters.</p>
+        <button class="btn btn-primary" (click)="clearCategories(); removePrice(); searchQuery.set('')">Clear All Filters</button>
+      </div>
+    </main>
+  </div>
+
+
+</div>

@@ -1,0 +1,106 @@
+<div class="auth-page">
+  <div class="auth-container glass-panel" [class.is-signup]="!isLoginMode()">
+    
+    
+    <div class="auth-banner">
+      <div class="banner-content">
+        <h2>{{ isForgotMode() ? 'Reset Password' : (isLoginMode() ? 'Welcome Back!' : 'Join Nature\'s Medley') }}</h2>
+        <p>{{ isForgotMode() ? 'Enter your email to receive a secure password reset link.' : (isLoginMode() ? 'Log in to explore our premium superfoods.' : 'Create an account to save your favorite superfoods, track orders, and join our healthy community.') }}</p>
+      </div>
+      <div class="banner-overlay"></div>
+    </div>
+
+    
+    <div class="auth-form-area">
+      
+      
+      <div class="form-wrapper login-wrapper" *ngIf="isLoginMode() && !isForgotMode()">
+        <h3 class="form-title">Log In</h3>
+        <p class="form-subtitle">Don't have an account? <a href="#" (click)="toggleMode(); $event.preventDefault()">Sign up</a></p>
+        
+        <div class="error-banner" *ngIf="loginError()">{{ loginError() }}</div>
+
+        <form #loginForm="ngForm" (ngSubmit)="onLogin(loginForm)" class="auth-form">
+          <div class="input-group">
+            <label for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" name="email" [ngModel]="prefillEmail()" (ngModelChange)="prefillEmail.set($event)" required email placeholder="name@example.com">
+          </div>
+          
+          <div class="input-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" name="password" ngModel required minlength="6" placeholder="••••••••">
+          </div>
+          
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" name="remember" ngModel>
+              <span class="custom-checkbox"></span>
+              Remember me
+            </label>
+            <a href="#" class="forgot-link" (click)="toggleForgotMode(); $event.preventDefault()">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="submit-btn">Log In</button>
+        </form>
+      </div>
+
+      
+      <div class="form-wrapper signup-wrapper" *ngIf="!isLoginMode() && !isForgotMode()">
+        <h3 class="form-title">Create Account</h3>
+        <p class="form-subtitle">Already have an account? <a href="#" (click)="toggleMode(); $event.preventDefault()">Log in</a></p>
+        
+        <div class="error-banner" *ngIf="signupError()">
+          <ng-container *ngIf="signupError() === 'already_in_use'">
+            This email is already registered. 
+            <a href="#" (click)="switchToLogin(); $event.preventDefault()" style="text-decoration: underline; font-weight: bold; cursor: pointer;">Click here to Log In</a> instead.
+          </ng-container>
+          <ng-container *ngIf="signupError() !== 'already_in_use'">
+            {{ signupError() }}
+          </ng-container>
+        </div>
+
+        <form #signupForm="ngForm" (ngSubmit)="onSignup(signupForm)" class="auth-form">
+          <div class="input-group">
+            <label for="signupName">Full Name</label>
+            <input type="text" id="signupName" name="name" ngModel required placeholder="Jane Doe">
+          </div>
+
+          <div class="input-group">
+            <label for="signupEmail">Email Address</label>
+            <input type="email" id="signupEmail" name="email" ngModel required email placeholder="name@example.com">
+          </div>
+          
+          <div class="input-group">
+            <label for="signupPassword">Password</label>
+            <input type="password" id="signupPassword" name="password" ngModel required minlength="6" placeholder="At least 6 characters">
+          </div>
+
+          <div class="input-group">
+            <label for="signupConfirmPassword">Confirm Password</label>
+            <input type="password" id="signupConfirmPassword" name="confirmPassword" ngModel required placeholder="Repeat password">
+          </div>
+
+          <button type="submit" class="submit-btn signup-btn">Create Account</button>
+        </form>
+      </div>
+
+      
+      <div class="form-wrapper forgot-wrapper" *ngIf="isForgotMode()">
+        <h3 class="form-title">Reset Password</h3>
+        <p class="form-subtitle">Remember your password? <a href="#" (click)="isForgotMode.set(false); $event.preventDefault()">Log in</a></p>
+        
+        <div class="error-banner" style="background: rgba(16, 185, 129, 0.1); color: #059669; border-color: rgba(16, 185, 129, 0.2);" *ngIf="forgotMessage()">{{ forgotMessage() }}</div>
+
+        <form #forgotForm="ngForm" (ngSubmit)="onForgot(forgotForm)" class="auth-form">
+          <div class="input-group">
+            <label for="forgotEmail">Email Address</label>
+            <input type="email" id="forgotEmail" name="email" ngModel required email placeholder="name@example.com">
+          </div>
+          
+          <button type="submit" class="submit-btn" [disabled]="forgotMessage() !== ''">Send Reset Link</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
